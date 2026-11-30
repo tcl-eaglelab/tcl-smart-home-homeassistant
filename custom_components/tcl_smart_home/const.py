@@ -17,6 +17,12 @@ PLATFORMS = [
 DOMESTIC_AUTH_URL = "https://cn.account.tcl.com"
 DOMESTIC_IOT_URL = "https://io.zx.tcljd.com"
 DOMESTIC_APP_ID = "23301773132314850"
+# Public OAuth client credential for the mainland-China QR/token-refresh client.
+# Same value as tcl-smart-home-cli; it only starts authorization and cannot access
+# user data without the account owner scanning the QR code.
+DOMESTIC_APP_SECRET = (
+    "504a9b7062c85d7444e2e60a5cf70775769d14c2eda70cef263719d254359b18"
+)
 DOMESTIC_TENANT_ID = "tcl"
 DOMESTIC_STORE_UUID = "OPENCLAW"
 

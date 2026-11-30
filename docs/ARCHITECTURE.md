@@ -45,7 +45,7 @@ Home Assistant 加载条目时走 `__init__.py` 的 `async_setup_entry`：
 1. 没有国家代码的旧条目视为 CN。
 2. `get_country_route` 解析路由。国家表里没有该代码时，条目保持未就绪。
 3. 轮询间隔低于 15 秒时，改回默认 30 秒。上限 300 秒。
-4. `credentials.application_secret` 按国家取密钥。CN 用 `domestic_app_secret`，其他国家用 `overseas_client_secret`。缺密钥则条目未就绪。
+4. `credentials.application_secret`：CN 取 YAML `domestic_app_secret`，缺省用内置公开客户端密钥；海外返回空字符串，不要求 `overseas_client_secret`。
 5. 关闭证书校验的旧条目会被改回开启。
 6. 使用 Home Assistant 的 aiohttp 会话，`verify_ssl=True`。
 
@@ -62,7 +62,7 @@ Home Assistant 加载条目时走 `__init__.py` 的 `async_setup_entry`：
 - 429、5xx 和连接失败会进入冷却，冷却时间逐次加长，最长约 15 分钟
 - HTTP 401/403 在已登录请求上记成业务码 401，供后面刷新令牌
 
-令牌将要过期时，客户端自己刷新。国内刷新把 `appSecret` 放在 URL 参数里，海外把 `clientSecret` 放在 URL 参数里。这是厂商接口的形状。刷新成功后，协调器把新令牌写回配置条目。
+令牌将要过期时，客户端自己刷新。国内刷新把 `appSecret` 放在 URL 参数里。海外刷新走 `POST /account/refreshToken`，query 只有 `clientId`，body 为 `refreshToken` 与 JWT 中的 `username`，不发送 `clientSecret`。刷新成功后，协调器把新令牌写回配置条目。
 
 业务码只有 401、10020、10021，以及几句固定文案，才算令牌失效。消息里出现 “token” 两个字不会触发重试。
 

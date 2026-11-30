@@ -115,13 +115,14 @@ class TCLConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._qr_code = ""
         self._qr_url = ""
         self._qr_created_at = 0.0
-        if not application_secret(self.hass, self._country_code):
+        secret = application_secret(self.hass, self._country_code)
+        if self._country_code == "CN" and not secret:
             return self.async_abort(reason="missing_application_credentials")
         try:
             api = create_api(
                 aiohttp_client.async_get_clientsession(self.hass),
                 get_country_route(self._country_code),
-                application_secret=application_secret(self.hass, self._country_code),
+                application_secret=secret,
             )
             qr = await api.async_get_qr()
             self._qr_code, self._qr_url = qr["code"], qr["image_url"]

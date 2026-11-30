@@ -1,6 +1,6 @@
 # 隐私说明
 
-本说明描述 Home Assistant 自定义集成 TCL Smart Home（域 `tcl_smart_home`，版本 1.0.0）如何处理个人信息。安装者在选择国家并扫码授权前，应先阅读本说明。
+本说明描述 Home Assistant 自定义集成 TCL Smart Home（域 `tcl_smart_home`，版本 1.0.1）如何处理个人信息。安装者在选择国家并扫码授权前，应先阅读本说明。
 
 ## 处理哪些个人信息
 
@@ -12,7 +12,7 @@
 - `country_code`：用户选择的账号国家或地区代码。
 - `verify_ssl`：配置项中记录为 `true`。当前版本的请求始终校验证书，不提供关闭校验的选项。
 
-用户自行写入 Home Assistant `secrets.yaml` 的 `domestic_app_secret`（国家为 CN 时）或 `overseas_client_secret`（其他国家时）只存在于用户自己的 Home Assistant 配置目录。仓库不内置这两项密钥。
+中国大陆账号默认使用集成内置的公开 OAuth 客户端密钥（与 [TCL Smart Home CLI](https://github.com/tcl-eaglelab/tcl-smart-home-cli/blob/main/internal/config/config.go) 相同）。用户若在 `secrets.yaml` 写入 `domestic_app_secret`，则只存在于本机配置目录并覆盖内置值。海外账号不使用、也不要求 `overseas_client_secret`；配置中若仍保留该键会被忽略。
 
 集成从所选区域的云端拉取设备信息，并在 Home Assistant 中显示为设备和实体状态。这些信息包括设备列表、在线状态、物模型属性，以及用户发出的控制指令。已审核能力覆盖空调、冰箱、洗衣机和门锁的相应属性。设备名称和设备标识会进入 Home Assistant 设备注册表，属性值进入实体状态。
 
@@ -36,7 +36,7 @@
 ## 如何删除
 
 1. 在 Home Assistant 中打开 **设置 → 设备与服务 → TCL Smart Home**，删除该集成条目。本地配置项随之删除。
-2. 从 `secrets.yaml` 删除对应的 `domestic_app_secret` 或 `overseas_client_secret`。
+2. 若曾在 `secrets.yaml` 写入 `domestic_app_secret`，一并删除。
 3. 手动安装时，删除 `custom_components/tcl_smart_home`。Home Assistant 要求重启时再重启。
 
 删除本地集成不会吊销云端会话。当前客户端没有调用云端吊销接口。当前不能在账号侧单独吊销该客户端。

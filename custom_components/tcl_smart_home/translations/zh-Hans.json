@@ -63,7 +63,7 @@
     "abort": {
       "already_configured": "该国家或地区的 TCL 智能家居已经配置。",
       "reauth_successful": "TCL 智能家居已重新授权。",
-      "missing_application_credentials": "请先在 configuration.yaml 的 tcl_smart_home 下通过 !secret 配置对应的国内或海外应用密钥，然后重启 Home Assistant。详见安装说明。"
+      "missing_application_credentials": "国内账号未能加载内置的 domestic app secret。请重新安装集成，或在 configuration.yaml 的 tcl_smart_home.domestic_app_secret 中覆盖配置后重启 Home Assistant。"
     }
   },
   "exceptions": {
