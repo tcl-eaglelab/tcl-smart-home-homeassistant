@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![HA Integration](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-blue.svg)](https://www.home-assistant.io/)
-[![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.1-green.svg)](CHANGELOG.md)
 [![在 Home Assistant 中开始配置此集成。](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tcl_smart_home)
 
 一个同时支持**中国大陆**和**海外** TCL 账号的 Home Assistant 集成。统一域名为 `tcl_smart_home`，根据用户选择的国家自动匹配账号中心、IoT 协议、扫码方式、请求头和时区。
@@ -25,26 +25,30 @@
 
 - Home Assistant ≥ 2026.9.4
 - 已注册设备的 TCL 账号（国内或海外）
-- 通过授权渠道获取的 TCL 应用凭据
 
-### 第一步：配置凭据
+### 第一步：应用凭据说明
 
-安装包**不含应用密钥**。安装前在 HA 配置中设置：
+| 账号国家 | 需要什么 | 从哪里来 |
+|---|---|---|
+| **中国大陆 [CN]** | 扫码与刷新令牌用的 `appId` / `appSecret` / `tenantId` | 集成已内置。与 [TCL Smart Home CLI `config.go`](https://github.com/tcl-eaglelab/tcl-smart-home-cli/blob/main/internal/config/config.go) 中的公开 OAuth 客户端（`AppID` / `AppSecret` / `TenantID`）相同。它只能发起授权，扫码同意前无法访问账号数据。 |
+| **其他国家** | 仅内置海外 `clientId` | **不需要** `clientSecret`。海外扫码确认和刷新令牌都不会发送该字段。 |
+
+普通用户**不用**去开发者平台申请私钥。国内装好即可用；海外装好即可用。
+
+仅当必须覆盖内置国内公开客户端密钥时，才需要可选配置：
 
 `configuration.yaml`：
 ```yaml
 tcl_smart_home:
   domestic_app_secret: !secret tcl_ha_domestic_app_secret
-  overseas_client_secret: !secret tcl_ha_overseas_client_secret
 ```
 
 `secrets.yaml`：
 ```yaml
-tcl_ha_domestic_app_secret: "你的国内应用密钥"
-tcl_ha_overseas_client_secret: "你的海外应用密钥"
+tcl_ha_domestic_app_secret: "仅用于覆盖时填写"
 ```
 
-只使用一条区域路线时可只配置对应键。不要将 `secrets.yaml` 或备份上传 GitHub。
+配置里若仍留着 `overseas_client_secret` 会被忽略。不要将 `secrets.yaml` 或备份上传 GitHub。
 
 ### 第二步：安装集成
 
@@ -94,7 +98,7 @@ tcl_ha_overseas_client_secret: "你的海外应用密钥"
 
 ## 安全
 
-- **不含密钥**：应用凭据仅从本机 YAML 读取
+- **国内公开客户端、海外无 secret**：CN 使用内置公开 OAuth 客户端（YAML 可覆盖）；海外不需要 client secret
 - **强制 TLS**：所有请求使用 HTTPS 并校验证书，拒绝重定向
 - **域名白名单**：仅连接已知 TCL 端点
 - **写入校验**：产品+属性结构匹配，类型/范围/步长/枚举校验后才发命令

@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![HA Integration](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-blue.svg)](https://www.home-assistant.io/)
-[![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.1-green.svg)](CHANGELOG.md)
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tcl_smart_home)
 
 A single Home Assistant integration for TCL accounts in **mainland China** and **overseas regions**. The integration keeps one domain (`tcl_smart_home`) while selecting the account-center, IoT protocol, QR authorization, request headers, and timezone from the country chosen during setup.
@@ -25,26 +25,30 @@ Capability discovery is **fail-closed**: only reviewed product/schema pairs can 
 
 - Home Assistant ≥ 2026.9.4
 - A TCL account with devices registered (mainland China or overseas)
-- TCL application credentials obtained through an authorized channel
 
-### Step 1: Configure credentials
+### Step 1: Application credentials
 
-Application secrets are **not bundled**. Add them to your HA configuration before installing:
+| Account country | What you need | Where it comes from |
+|---|---|---|
+| **Mainland China [CN]** | `appId` + `appSecret` + `tenantId` for QR login and token refresh | Built into this integration. Same public OAuth client as [TCL Smart Home CLI `config.go`](https://github.com/tcl-eaglelab/tcl-smart-home-cli/blob/main/internal/config/config.go) (`AppID` / `AppSecret` / `TenantID`). It only starts authorization; it cannot access account data until you scan the QR in the TCL app. |
+| **Any other country** | Built-in overseas `clientId` only | No `clientSecret` is required. Overseas QR check and token refresh do not send one. |
+
+Ordinary users do **not** register a developer app or request a private key. For mainland China, install and continue; for overseas, install and continue.
+
+Optional mainland-China override (only if you must replace the built-in public client secret):
 
 `configuration.yaml`:
 ```yaml
 tcl_smart_home:
   domestic_app_secret: !secret tcl_ha_domestic_app_secret
-  overseas_client_secret: !secret tcl_ha_overseas_client_secret
 ```
 
 `secrets.yaml`:
 ```yaml
-tcl_ha_domestic_app_secret: "YOUR_AUTHORIZED_DOMESTIC_SECRET"
-tcl_ha_overseas_client_secret: "YOUR_AUTHORIZED_OVERSEAS_SECRET"
+tcl_ha_domestic_app_secret: "optional-override-only"
 ```
 
-Configure only the route you use. Never publish `secrets.yaml` or backups. `!secret` separates configuration; it is not encryption.
+A leftover `overseas_client_secret` key is ignored. Never publish `secrets.yaml` or backups. `!secret` separates configuration; it is not encryption.
 
 ### Step 2: Install the integration
 
@@ -94,7 +98,7 @@ The default polling interval is **30 seconds**. Change it from **Settings → De
 
 ## Security
 
-- **No bundled secrets**: Application credentials are read from local HA YAML only
+- **Public mainland client, no overseas secret**: CN uses the built-in public OAuth client (YAML override optional); overseas needs no client secret
 - **TLS enforced**: All requests use HTTPS with certificate verification; redirects are rejected
 - **Domain allowlist**: Only known TCL account and IoT endpoints are contacted
 - **Write validation**: Product + schema match, type/range/step/enum validation before any command

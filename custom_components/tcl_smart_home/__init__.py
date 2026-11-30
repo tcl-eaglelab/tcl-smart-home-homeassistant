@@ -124,9 +124,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             },
         )
     secret = application_secret(hass, route.code)
-    if not secret:
+    if route.code == "CN" and not secret:
         raise ConfigEntryNotReady(
-            "Configure TCL application credentials in configuration.yaml using !secret before loading this integration"
+            "Mainland China setup needs the built-in domestic app secret or an override in configuration.yaml"
         )
     if entry.data.get(CONF_VERIFY_SSL) is False:
         hass.config_entries.async_update_entry(
