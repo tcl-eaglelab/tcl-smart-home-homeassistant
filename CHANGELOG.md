@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
+- Expand reviewed air-conditioner capability profiles from live TSL (+29 productKeys)
 - Restore and update unit tests (`tests/`, `requirements-test.txt`, `pytest.ini`) and add CI pytest workflow
 - Track Bronze quality-scale progress in `quality_scale.yaml` and set `manifest.json` `quality_scale: bronze`
-- Expand reviewed air-conditioner capability profiles from live TSL
-- Use native climate temperature attributes; clarify install/removal and development docs in README
+- Use native climate temperature attributes; clarify install/removal, known limitations, and development docs in README
 
 ## 1.0.1
 
