@@ -120,10 +120,28 @@ tcl_ha_domestic_app_secret: "仅用于覆盖时填写"
 
 ## 移除
 
-1. 打开 **设置 → 设备与服务 → TCL Smart Home**，删除该集成条目。
-2. 从 `configuration.yaml` 去掉 `tcl_smart_home` 配置，并从 `secrets.yaml` 去掉对应密钥。
-3. 手动安装的，删除 `custom_components/tcl_smart_home`。
+1. 打开 **设置 → 设备与服务 → TCL Smart Home**，删除该集成条目（每个国家账号各删一次）。
+2. 若用过可选覆盖，从 `configuration.yaml` 去掉 `tcl_smart_home`，并从 `secrets.yaml` 去掉对应密钥。
+3. 手动安装的，删除 HA 配置目录下的 `custom_components/tcl_smart_home`。
 4. Home Assistant 提示重启时再重启。已经加载过的集成，更新或删除后需要重启。
+5. 删除配置条目后本地令牌会一并清除；若 TCL App 支持撤销授权，可在 App 内再处理一次。
+
+## 已知限制
+
+- 只有审核过的 `productKey`/schema 才有控制项（`capability_profiles.json`）。云端新物模型需要更新 profile。
+- 仅云端轮询，无局域网发现。
+- 部分设备会回 `set success` 但状态不变（故障中或实验室/虚拟设备）。
+- 门锁远程开锁（`openDoor`）刻意未开放。
+
+## 开发测试
+
+```bash
+python3.14 -m venv .venv-test
+.venv-test/bin/python -m pip install -r requirements-test.txt
+.venv-test/bin/python -m pytest
+```
+
+本仓 Bronze 进度见 `custom_components/tcl_smart_home/quality_scale.yaml`。日后提 Core PR 仍需单独提交 `home-assistant/brands` 与 `home-assistant.io`（并建议把云客户端抽到 PyPI）。
 
 ## 文档
 
@@ -131,6 +149,7 @@ tcl_ha_domestic_app_secret: "仅用于覆盖时填写"
 - [架构](docs/ARCHITECTURE.md)
 - [更新日志](CHANGELOG.md)
 - [贡献说明](CONTRIBUTING.md)
+- [质量标尺](custom_components/tcl_smart_home/quality_scale.yaml)
 
 ## 许可
 

@@ -120,10 +120,28 @@ See [the security policy](SECURITY.md) for the release boundary and [the privacy
 
 ## Removal
 
-1. Open **Settings → Devices & services → TCL Smart Home**, then delete the integration entry.
-2. Remove the `tcl_smart_home` block from `configuration.yaml` and the matching keys from `secrets.yaml`.
-3. For a manual install, delete `custom_components/tcl_smart_home`.
+1. Open **Settings → Devices & services → TCL Smart Home**, then delete the integration entry (repeat for each country entry you added).
+2. Remove the `tcl_smart_home` block from `configuration.yaml` and the matching keys from `secrets.yaml` if you used the optional override.
+3. For a manual install, delete `custom_components/tcl_smart_home` from the HA config directory.
 4. Restart Home Assistant when it asks. An update or removal of an already loaded integration needs a restart.
+5. After removal, cloud tokens stored in the config entry are deleted with the entry; revoke access in the TCL app if your account UI offers that.
+
+## Known limitations
+
+- Only reviewed `productKey`/schema pairs get controls (`capability_profiles.json`). New cloud models need a profile update.
+- Cloud polling only; no local LAN discovery.
+- Some devices accept commands (`set success`) but do not change state when the appliance reports faults or is a lab/virtual unit.
+- Door lock remote unlock (`openDoor`) is intentionally not exposed.
+
+## Development tests
+
+```bash
+python3.14 -m venv .venv-test
+.venv-test/bin/python -m pip install -r requirements-test.txt
+.venv-test/bin/python -m pytest
+```
+
+Bronze readiness for this custom repository is tracked in `custom_components/tcl_smart_home/quality_scale.yaml`. A future Core PR still needs separate `home-assistant/brands` and `home-assistant.io` pull requests (and preferably a PyPI client library).
 
 ## Documentation
 
@@ -131,6 +149,7 @@ See [the security policy](SECURITY.md) for the release boundary and [the privacy
 - [Architecture](docs/ARCHITECTURE.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
+- [Quality scale](custom_components/tcl_smart_home/quality_scale.yaml)
 
 ## License
 

@@ -40,7 +40,7 @@ class TCLClimate(TCLDeviceEntity, ClimateEntity):
     """Map common TCL air-conditioner TSL properties to climate."""
 
     _attr_translation_key = None
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = 16
     _attr_max_temp = 32
     _attr_target_temperature_step = 1
@@ -92,7 +92,7 @@ class TCLClimate(TCLDeviceEntity, ClimateEntity):
         return None
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         prop = find_property(
             self._properties,
             "currentTemperature",
@@ -101,7 +101,7 @@ class TCLClimate(TCLDeviceEntity, ClimateEntity):
         return self._number(prop)
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         return self._number(self._target)
 
     @property

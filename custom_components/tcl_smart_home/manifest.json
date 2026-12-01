@@ -18,6 +18,7 @@
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/tcl-eaglelab/tcl-smart-home-homeassistant/issues",
+  "quality_scale": "bronze",
   "requirements": [],
   "version": "1.0.1"
 }
