@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Restore and update unit tests (`tests/`, `requirements-test.txt`, `pytest.ini`) and add CI pytest workflow
+- Track Bronze quality-scale progress in `quality_scale.yaml` and set `manifest.json` `quality_scale: bronze`
+- Expand reviewed air-conditioner capability profiles from live TSL
+- Use native climate temperature attributes; clarify install/removal and development docs in README
+
 ## 1.0.1
 
 - Document mainland-China vs overseas application credentials and ship the public CN OAuth client by default
