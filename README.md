@@ -141,7 +141,9 @@ python3.14 -m venv .venv-test
 .venv-test/bin/python -m pytest
 ```
 
-Bronze readiness for this custom repository is tracked in `custom_components/tcl_smart_home/quality_scale.yaml`. A future Core PR still needs separate `home-assistant/brands` and `home-assistant.io` pull requests (and preferably a PyPI client library).
+Bronze readiness for this custom repository is tracked in `custom_components/tcl_smart_home/quality_scale.yaml`. A future Core PR still needs separate `home-assistant/brands` and `home-assistant.io` pull requests.
+
+The cloud HTTP client (`tcl-iot-cloud`) is pinned from `manifest.json`; source lives in `packages/tcl-iot-cloud`. Local development: `pip install -e packages/tcl-iot-cloud` (or `pip install tcl-iot-cloud` after the PyPI release).
 
 ## Documentation
 

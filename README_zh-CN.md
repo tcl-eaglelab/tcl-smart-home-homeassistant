@@ -141,7 +141,9 @@ python3.14 -m venv .venv-test
 .venv-test/bin/python -m pytest
 ```
 
-本仓 Bronze 进度见 `custom_components/tcl_smart_home/quality_scale.yaml`。日后提 Core PR 仍需单独提交 `home-assistant/brands` 与 `home-assistant.io`（并建议把云客户端抽到 PyPI）。
+本仓 Bronze 进度见 `custom_components/tcl_smart_home/quality_scale.yaml`。日后提 Core PR 仍需单独提交 `home-assistant/brands` 与 `home-assistant.io`。
+
+云端 HTTP 客户端（`tcl-iot-cloud`）由 `manifest.json` 钉版本；源码在 `packages/tcl-iot-cloud`。本地开发：`pip install -e packages/tcl-iot-cloud`（PyPI 发布后也可 `pip install tcl-iot-cloud`）。
 
 ## 文档
 

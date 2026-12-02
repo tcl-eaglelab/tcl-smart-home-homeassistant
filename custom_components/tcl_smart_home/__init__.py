@@ -13,8 +13,7 @@ from homeassistant.exceptions import (
 from homeassistant.helpers import aiohttp_client, service
 from homeassistant.helpers import config_validation as cv
 
-from .api import create_api
-from .api_common import TCLAuthError, TCLConnectionError
+from tcl_iot_cloud import TCLAuthError, TCLConnectionError, create_api
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_PROPERTY,
@@ -36,7 +35,7 @@ from .coordinator import TCLCoordinator
 from .credentials import application_secret
 from .qr_frontend import async_setup_qr_frontend
 from .registry import apply_capability_policy
-from .routing import get_country_route
+from tcl_iot_cloud import get_country_route
 
 CONFIG_SCHEMA = vol.Schema(
     {

@@ -4,7 +4,7 @@ from homeassistant.components.select import SelectEntity
 
 from .capabilities import platform_for
 from .entity import TCLPropertyEntity
-from .model import (
+from tcl_iot_cloud.model import (
     enum_display_options,
     model_properties,
 )

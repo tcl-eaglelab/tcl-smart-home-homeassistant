@@ -12,10 +12,10 @@ rules:
   config-flow: done
   config-flow-test-coverage: done
   dependency-transparency:
-    status: exempt
+    status: done
     comment: >-
-      No third-party package beyond Home Assistant's aiohttp. The cloud client
-      is in-tree. Core may still prefer extracting it to PyPI later.
+      Cloud client is the published tcl-iot-cloud package, pinned from
+      manifest.json requirements. Source lives in packages/tcl-iot-cloud.
   docs-actions: done
   docs-conditions:
     status: exempt

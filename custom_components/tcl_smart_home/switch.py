@@ -4,7 +4,7 @@ from homeassistant.components.switch import SwitchEntity
 
 from .capabilities import platform_for
 from .entity import TCLPropertyEntity
-from .model import (
+from tcl_iot_cloud.model import (
     as_bool,
     model_properties,
 )

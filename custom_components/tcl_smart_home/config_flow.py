@@ -9,8 +9,14 @@ from homeassistant.config_entries import OptionsFlowWithReload
 from homeassistant.core import callback
 from homeassistant.helpers import aiohttp_client
 
-from .api import create_api
-from .api_common import TCLApiError, TCLAuthError, TCLConnectionError
+from tcl_iot_cloud import (
+    TCLApiError,
+    TCLAuthError,
+    TCLConnectionError,
+    create_api,
+    country_options,
+    get_country_route,
+)
 from .const import (
     CONF_ACCESS_TOKEN,
     CONF_COUNTRY_CODE,
@@ -27,7 +33,6 @@ from .const import (
 )
 from .credentials import application_secret
 from .qr_frontend import async_setup_qr_frontend
-from .routing import country_options, get_country_route
 
 
 class TCLConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):

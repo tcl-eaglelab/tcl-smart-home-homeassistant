@@ -13,8 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import TCLApi
-from .api_common import TCLApiError, TCLAuthError
+from tcl_iot_cloud import TCLApi, TCLApiError, TCLAuthError
 from .capabilities import profile_kind, validate_write
 from .const import (
     CONF_ACCESS_TOKEN,
@@ -28,7 +27,7 @@ from .const import (
     LOCK_TYPE_REFRESH_INTERVAL_SECONDS,
     MODEL_REFRESH_INTERVAL_SECONDS,
 )
-from .model import (
+from tcl_iot_cloud.model import (
     coerce_control_value,
     is_door_lock,
     lock_needs_keepalive_lookup,

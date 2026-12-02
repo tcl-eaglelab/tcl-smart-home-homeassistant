@@ -1,19 +1,8 @@
-import importlib.util
 import json
 from pathlib import Path
 
 import pytest
-
-_MODEL_PATH = (
-    Path(__file__).parents[1] / "custom_components" / "tcl_smart_home" / "model.py"
-)
-_SPEC = importlib.util.spec_from_file_location(
-    "tcl_smart_home_model",
-    _MODEL_PATH,
-)
-assert _SPEC and _SPEC.loader
-model = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(model)
+from tcl_iot_cloud import model
 
 
 def test_appliance_category_codes_and_units():
@@ -135,7 +124,7 @@ def test_enum_labels_remain_unambiguous_after_translation() -> None:
 
 
 def test_english_and_chinese_resources_cover_dynamic_translation_keys() -> None:
-    component = _MODEL_PATH.parent
+    component = Path(__file__).parents[1] / "custom_components" / "tcl_smart_home"
     en = json.loads((component / "translations/en.json").read_text(encoding="utf-8"))
     zh = json.loads(
         (component / "translations/zh-Hans.json").read_text(encoding="utf-8")

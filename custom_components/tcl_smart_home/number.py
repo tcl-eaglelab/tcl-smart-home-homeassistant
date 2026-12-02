@@ -4,7 +4,7 @@ from homeassistant.components.number import NumberEntity
 
 from .capabilities import platform_for
 from .entity import TCLPropertyEntity
-from .model import (
+from tcl_iot_cloud.model import (
     model_properties,
     numeric_spec,
     spec_unit,
