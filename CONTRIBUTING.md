@@ -15,6 +15,9 @@ python3.14 -m venv .venv-test
 .venv-test/bin/python -m pytest
 ```
 
+`requirements-test.txt` installs the editable cloud client from `packages/tcl-iot-cloud`.
+Runtime Home Assistant also needs that package on `PYTHONPATH` or installed into the HA venv until it is published to PyPI.
+
 Config-flow and capability/security coverage live under `tests/`. Keep new behavior covered when you change authorization, routing, or `capability_profiles.json`.
 
 Quality-scale progress for this custom repository is in `custom_components/tcl_smart_home/quality_scale.yaml`.

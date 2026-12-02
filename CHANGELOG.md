@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Extract the cloud HTTP client into `packages/tcl-iot-cloud` and depend on `tcl-iot-cloud==0.1.0` from `manifest.json` for Core readiness
+
 ## 1.1.0
 
 - Expand reviewed air-conditioner capability profiles from live TSL (+29 productKeys)

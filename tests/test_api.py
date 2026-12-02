@@ -1,41 +1,8 @@
 import asyncio
-import importlib.util
-import sys
-import types
-from pathlib import Path
 
 import pytest
-
-PACKAGE_NAME = "tcl_smart_home_test"
-PACKAGE_PATH = Path(__file__).parents[1] / "custom_components" / "tcl_smart_home"
-
-package = types.ModuleType(PACKAGE_NAME)
-package.__path__ = [str(PACKAGE_PATH)]
-sys.modules.setdefault(PACKAGE_NAME, package)
-
-const_spec = importlib.util.spec_from_file_location(
-    f"{PACKAGE_NAME}.const", PACKAGE_PATH / "const.py"
-)
-assert const_spec and const_spec.loader
-const_module = importlib.util.module_from_spec(const_spec)
-sys.modules[const_spec.name] = const_module
-const_spec.loader.exec_module(const_module)
-
-routing_spec = importlib.util.spec_from_file_location(
-    f"{PACKAGE_NAME}.routing", PACKAGE_PATH / "routing.py"
-)
-assert routing_spec and routing_spec.loader
-routing_module = importlib.util.module_from_spec(routing_spec)
-sys.modules[routing_spec.name] = routing_module
-routing_spec.loader.exec_module(routing_module)
-
-api_spec = importlib.util.spec_from_file_location(
-    f"{PACKAGE_NAME}.api", PACKAGE_PATH / "api.py"
-)
-assert api_spec and api_spec.loader
-api_module = importlib.util.module_from_spec(api_spec)
-sys.modules[api_spec.name] = api_module
-api_spec.loader.exec_module(api_module)
+from tcl_iot_cloud import api as api_module
+from tcl_iot_cloud import routing as routing_module
 
 
 class _Response:

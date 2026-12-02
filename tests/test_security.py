@@ -18,9 +18,12 @@ COMPONENT = Path(__file__).parents[1] / "custom_components/tcl_smart_home"
 package = types.ModuleType(PACKAGE)
 package.__path__ = [str(COMPONENT)]
 sys.modules[PACKAGE] = package
+from tcl_iot_cloud import api as api_module
+from tcl_iot_cloud import api_common as transport
+from tcl_iot_cloud import model as model_helpers_pkg
+from tcl_iot_cloud import routing as routing_pkg
+
 policy = importlib.import_module(PACKAGE + ".capabilities")
-transport = importlib.import_module(PACKAGE + ".api_common")
-api_module = importlib.import_module(PACKAGE + ".api")
 diagnostics = importlib.import_module(PACKAGE + ".diagnostics")
 
 
@@ -169,7 +172,7 @@ def test_washer_only_start_and_pause_are_commands(identifier):
 
 
 def test_washer_programs_have_readable_english_options():
-    model_helpers = importlib.import_module(PACKAGE + ".model")
+    model_helpers = model_helpers_pkg
     for profile in policy.PROFILES.values():
         if profile["kind"] != "washing_machine":
             continue
@@ -321,7 +324,7 @@ def test_response_and_connection_error_secrets_do_not_escape(response):
 
 
 def test_cloud_business_error_is_not_reflected():
-    route = importlib.import_module(PACKAGE + ".routing").get_country_route("CN")
+    route = routing_pkg.get_country_route("CN")
     client = api_module.create_api(
         Session(
             Response(payload={"code": "SYNTHETIC_SECRET", "msg": "SYNTHETIC_SECRET"})
@@ -408,12 +411,18 @@ def test_diagnostics_omit_unknown_and_nested_sensitive_data():
 
 
 def test_source_has_no_embedded_application_secret_assignments():
-    source = (COMPONENT / "const.py").read_text(encoding="utf-8")
-    # Public CN OAuth client is intentional and documented; overseas must not
-    # embed a client secret.
-    assert "DOMESTIC_APP_SECRET" in source
-    assert "OVERSEAS_CLIENT_SECRET" not in source
-    assert "Public OAuth" in source or "public" in source.lower()
+    ha_const = (COMPONENT / "const.py").read_text(encoding="utf-8")
+    lib_const = (
+        Path(__file__).parents[1]
+        / "packages/tcl-iot-cloud/src/tcl_iot_cloud/const.py"
+    ).read_text(encoding="utf-8")
+    # Public CN OAuth client is intentional and documented in the cloud library;
+    # overseas must not embed a client secret. HA const only re-exports the name.
+    assert "DOMESTIC_APP_SECRET" in ha_const
+    assert "DOMESTIC_APP_SECRET" in lib_const
+    assert "OVERSEAS_CLIENT_SECRET" not in ha_const
+    assert "OVERSEAS_CLIENT_SECRET" not in lib_const
+    assert "Public OAuth" in lib_const or "public" in lib_const.lower()
 
 
 def test_enum_and_bool_reject_unknown_or_wrong_types():

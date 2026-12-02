@@ -4,3 +4,4 @@ ruff
 pytest
 pytest-asyncio
 voluptuous
+-e packages/tcl-iot-cloud

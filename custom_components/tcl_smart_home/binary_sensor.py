@@ -8,7 +8,7 @@ from homeassistant.helpers.entity import EntityCategory
 
 from .capabilities import platform_for, profile_kind
 from .entity import TCLDeviceEntity, TCLPropertyEntity
-from .model import cloud_connectivity_on, model_properties
+from tcl_iot_cloud.model import cloud_connectivity_on, model_properties
 
 PARALLEL_UPDATES = 0
 

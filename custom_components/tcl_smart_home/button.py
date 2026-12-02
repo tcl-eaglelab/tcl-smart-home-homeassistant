@@ -4,7 +4,7 @@ from homeassistant.components.button import ButtonEntity
 
 from .capabilities import capability
 from .entity import TCLPropertyEntity
-from .model import model_properties
+from tcl_iot_cloud.model import model_properties
 
 PARALLEL_UPDATES = 1
 

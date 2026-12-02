@@ -14,7 +14,7 @@ from pathlib import Path
 from collections.abc import Mapping
 from typing import Any
 
-from .model import (
+from tcl_iot_cloud.model import (
     enum_command_code,
     enum_options,
     is_refrigerator,

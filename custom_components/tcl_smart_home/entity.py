@@ -10,7 +10,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .capabilities import capability, profile_kind, reviewed_property_name
 from .const import CONF_COUNTRY_CODE, DOMAIN
 from .coordinator import TCLCoordinator, TCLDeviceData
-from .model import (
+from tcl_iot_cloud.model import (
     device_is_available,
     model_properties,
     property_icon,

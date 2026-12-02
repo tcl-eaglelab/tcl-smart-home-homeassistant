@@ -5,7 +5,7 @@ from homeassistant.const import PERCENTAGE, UnitOfTemperature
 
 from .capabilities import platform_for
 from .entity import TCLPropertyEntity
-from .model import (
+from tcl_iot_cloud.model import (
     display_state,
     enum_display_options,
     is_enum_type,

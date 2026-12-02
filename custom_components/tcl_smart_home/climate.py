@@ -13,7 +13,7 @@ from homeassistant.exceptions import HomeAssistantError
 from .capabilities import climate_property, has_climate
 from .coordinator import TCLCoordinator
 from .entity import TCLDeviceEntity
-from .model import (
+from tcl_iot_cloud.model import (
     as_bool,
     enum_display_options,
     enum_options,

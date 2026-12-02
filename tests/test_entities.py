@@ -91,7 +91,11 @@ def entities(monkeypatch):
     for name in list(sys.modules):
         if name.startswith(package_name + ".") and not name.endswith(".coordinator"):
             monkeypatch.delitem(sys.modules, name)
-    for name in ("const", "model", "capabilities", "entity"):
+    # Cloud TSL helpers live in tcl_iot_cloud; alias for any residual relative imports.
+    import tcl_iot_cloud.model as cloud_model
+
+    monkeypatch.setitem(sys.modules, f"{package_name}.model", cloud_model)
+    for name in ("const", "capabilities", "entity"):
         load(name)
     load("binary_sensor")
     load("button")

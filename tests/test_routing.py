@@ -1,18 +1,4 @@
-import importlib.util
-import sys
-from pathlib import Path
-
-_ROUTING_PATH = (
-    Path(__file__).parents[1] / "custom_components" / "tcl_smart_home" / "routing.py"
-)
-_SPEC = importlib.util.spec_from_file_location(
-    "tcl_smart_home_routing",
-    _ROUTING_PATH,
-)
-assert _SPEC and _SPEC.loader
-routing = importlib.util.module_from_spec(_SPEC)
-sys.modules[_SPEC.name] = routing
-_SPEC.loader.exec_module(routing)
+from tcl_iot_cloud import routing
 
 
 def test_country_routes_resolve_overseas_regions() -> None:
