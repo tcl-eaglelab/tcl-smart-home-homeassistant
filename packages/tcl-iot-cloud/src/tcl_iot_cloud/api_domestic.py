@@ -110,9 +110,10 @@ class DomesticApi(TCLCloudClient):
                     "tenantId": TENANT_ID,
                 }
             )
+            # Domestic sit/prod: GET /auth/auth/v2/refreshToken with refreshToken header.
             response = await self._raw_request(
                 "GET",
-                f"{AUTH_URL}/auth/auth/refershToken?{query}",
+                f"{AUTH_URL}/auth/auth/v2/refreshToken?{query}",
                 headers={"refreshToken": self.refresh_token},
                 authenticated=False,
             )
