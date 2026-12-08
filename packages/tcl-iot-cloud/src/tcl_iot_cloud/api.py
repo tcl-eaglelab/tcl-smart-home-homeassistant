@@ -45,19 +45,19 @@ class OverseasApi(TCLCloudClient):
         self.route = route
 
     async def async_get_qr(self) -> dict[str, str]:
+        # Open-auth QR create: POST /open-auth/qrcode/create?clientId=...
         query = urlencode(
             {
                 "clientId": OVERSEAS_CLIENT_ID,
                 "width": QR_CODE_SIZE,
                 "height": QR_CODE_SIZE,
-                "to": "qrlogin",
-                "deviceName": "home-assistant",
-                "from": f"home-assistant_{int(time.time() * 1000)}",
+                "dnum": f"home-assistant_{int(time.time() * 1000)}",
             }
         )
         response = await self._raw_request(
-            "GET",
-            f"{self.route.auth_url}/common/getQRCodePic?{query}",
+            "POST",
+            f"{self.route.auth_url}/open-auth/qrcode/create?{query}",
+            headers={"Content-Type": "application/json"},
             authenticated=False,
         )
         if response.get("status") != 1:
@@ -68,7 +68,7 @@ class OverseasApi(TCLCloudClient):
             raise TCLAuthError("QR response did not contain a code")
         image_url = str(data.get("imageUrl") or "")
         if not image_url:
-            image_url = f"{self.route.auth_url}/common/generateQRCodePic?" + urlencode(
+            image_url = f"{self.route.auth_url}/open-auth/qrcode/image?" + urlencode(
                 {"code": code}
             )
         return {"code": code, "image_url": safe_qr_url(image_url, self.route.auth_url)}
@@ -77,7 +77,7 @@ class OverseasApi(TCLCloudClient):
         query = urlencode({"clientId": OVERSEAS_CLIENT_ID})
         return await self._raw_request(
             "POST",
-            f"{self.route.auth_url}/account/checkQRCodeAutor?{query}",
+            f"{self.route.auth_url}/open-auth/qrcode/check?{query}",
             payload={"code": code},
             headers={"Content-Type": "application/json"},
             authenticated=False,
@@ -108,12 +108,12 @@ class OverseasApi(TCLCloudClient):
             username = str(jwt_claims(self.access_token).get("username") or "")
             if not username:
                 raise TCLAuthError("Missing username for token refresh")
-            # Europe account-center shape verified against pa.account.tcl.com:
-            # POST /account/refreshToken?clientId=... with JSON refreshToken+username.
+            # Open-auth refresh: POST /open-auth/token/refresh?clientId=...
+            # Success returns root token + refreshtoken (lowercase t).
             query = urlencode({"clientId": OVERSEAS_CLIENT_ID})
             response = await self._raw_request(
                 "POST",
-                f"{self.route.auth_url}/account/refreshToken?{query}",
+                f"{self.route.auth_url}/open-auth/token/refresh?{query}",
                 headers={"Content-Type": "application/json"},
                 payload={
                     "refreshToken": self.refresh_token,

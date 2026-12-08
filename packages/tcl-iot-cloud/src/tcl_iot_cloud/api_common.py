@@ -123,6 +123,9 @@ class TCLCloudClient:
             self.token_expires = jwt_expiry_ms(self.access_token)
             self.tokens_changed = True
             return True
+        # Open-auth poll uses status=203 for expired QR codes.
+        if response.get("status") in (203, "203"):
+            raise TCLAuthError("QR code expired")
         message = str(response.get("msg") or response.get("message") or "").lower()
         if any(
             value in message

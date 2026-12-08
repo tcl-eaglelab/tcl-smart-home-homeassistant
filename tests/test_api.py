@@ -199,3 +199,105 @@ def test_qr_check_reports_expiry() -> None:
     api.async_check_qr = check
     with pytest.raises(api_module.TCLAuthError, match="expired"):
         asyncio.run(api.async_try_authorize_qr("qr"))
+
+
+def test_qr_check_reports_open_auth_expiry_status() -> None:
+    api = api_module.create_api(_Session(), _route())
+
+    async def check(code):
+        return {"status": 203, "msg": "QRcode is expire"}
+
+    api.async_check_qr = check
+    with pytest.raises(api_module.TCLAuthError, match="expired"):
+        asyncio.run(api.async_try_authorize_qr("qr"))
+
+
+def test_domestic_refresh_uses_get_v2_refresh_token() -> None:
+    api = api_module.create_api(
+        _Session(),
+        _domestic_route(),
+        access_token="old-token",
+        refresh_token="refresh-token",
+        token_expires=1,
+        application_secret="synthetic-only",
+    )
+    calls = []
+
+    async def fake_raw_request(method, url, **kwargs):
+        calls.append((method, url, kwargs))
+        return {"code": 1, "accessToken": "new-token", "refreshToken": "new-refresh"}
+
+    api._raw_request = fake_raw_request
+    asyncio.run(api._ensure_token())
+    assert len(calls) == 1
+    method, url, options = calls[0]
+    assert method == "GET"
+    assert url.startswith("https://cn.account.tcl.com/auth/auth/v2/refreshToken?")
+    assert "appId=" in url and "appSecret=" in url and "tenantId=" in url
+    assert options["headers"]["refreshToken"] == "refresh-token"
+    assert options.get("payload") in (None, {})
+    assert api.access_token == "new-token"
+    assert api.refresh_token == "new-refresh"
+
+
+def test_overseas_uses_open_auth_qr_and_refresh_endpoints() -> None:
+    api = api_module.create_api(
+        _Session(),
+        _route(),
+        access_token=(
+            "eyJhbGciOiJSUzI1NiJ9."
+            "eyJ1c2VybmFtZSI6Ijc2MTU2MzI0NSIsInJlZ2lvbiI6IklOIn0."
+            "sig"
+        ),
+        refresh_token="refresh-token",
+        token_expires=1,
+    )
+    calls = []
+
+    async def fake_raw_request(method, url, **kwargs):
+        calls.append((method, url, kwargs))
+        if "qrcode/create" in url:
+            return {
+                "status": 1,
+                "data": {"code": "qr-code", "imageUrl": ""},
+            }
+        if "qrcode/check" in url:
+            return {
+                "status": 1,
+                "data": {"token": "access", "refreshToken": "refresh"},
+            }
+        if "token/refresh" in url:
+            return {
+                "status": 1,
+                "token": "new-access",
+                "refreshtoken": "same-refresh",
+            }
+        raise AssertionError(f"unexpected url {url}")
+
+    api._raw_request = fake_raw_request
+
+    qr = asyncio.run(api.async_get_qr())
+    assert qr["code"] == "qr-code"
+    assert "/open-auth/qrcode/image?" in qr["image_url"]
+
+    assert asyncio.run(api.async_try_authorize_qr("qr-code")) is True
+    # Force refresh path after QR auth updated token_expires from the new AT.
+    api.access_token = (
+        "eyJhbGciOiJSUzI1NiJ9."
+        "eyJ1c2VybmFtZSI6Ijc2MTU2MzI0NSIsInJlZ2lvbiI6IklOIn0."
+        "sig"
+    )
+    api.refresh_token = "refresh-token"
+    api.token_expires = 1
+    asyncio.run(api._ensure_token())
+
+    assert calls[0][0] == "POST"
+    assert calls[0][1].startswith(api.route.auth_url + "/open-auth/qrcode/create?")
+    assert calls[1][0] == "POST"
+    assert calls[1][1].startswith(api.route.auth_url + "/open-auth/qrcode/check?")
+    assert calls[2][0] == "POST"
+    assert calls[2][1].startswith(api.route.auth_url + "/open-auth/token/refresh?")
+    assert calls[2][2]["payload"]["username"] == "761563245"
+    assert calls[2][2]["payload"]["refreshToken"] == "refresh-token"
+    assert api.access_token == "new-access"
+    assert api.refresh_token == "same-refresh"
